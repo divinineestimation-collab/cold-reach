@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cold Reach — Email Outreach</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: white;
+    }
+    header {
+      padding: 24px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #252d43;
+    }
+    .logo { font-size: 25px; font-weight: bold; }
+    .logo span { color: #6c8cff; }
+    .hero {
+      max-width: 850px;
+      margin: 100px auto;
+      padding: 20px;
+      text-align: center;
+    }
+    .tag {
+      color: #9db1ff;
+      background: #182447;
+      padding: 10px 16px;
+      border-radius: 30px;
+      display: inline-block;
+    }
+    h1 { font-size: 52px; line-height: 1.15; }
+    h1 span { color: #7895ff; }
+    p {
+      color: #aab3c8;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+    button {
+      background: #6685ff;
+      color: white;
+      border: 0;
+      padding: 15px 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      padding: 20px 8% 80px;
+    }
+    .feature {
+      background: #151d32;
+      border: 1px solid #29334d;
+      padding: 25px;
+      border-radius: 12px;
+      width: 250px;
+    }
+    .feature p { font-size: 15px; }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #8993aa;
+      border-top: 1px solid #252d43;
+    }
+    @media(max-width:600px) {
+      h1 { font-size: 38px; }
+      .hero { margin: 65px auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Cold<span>Reach</span></div>
+    <div>Email Outreach Platform</div>
+  </header>
+
+  <section class="hero">
+    <div class="tag">Smart Email Outreach</div>
+    <h1>Reach More Clients.<br><span>Grow Your Business.</span></h1>
+    <p>
+      Manage contacts, create personalized emails,
+      schedule campaigns and organize your outreach
+      from one simple platform.
+    </p>
+    <button onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+      Explore Features
+    </button>
+  </section>
+
+  <section class="features" id="features">
+    <div class="feature">
+      <h3>Contact Management</h3>
+      <p>Organize your business contacts in one place.</p>
+    </div>
+    <div class="feature">
+      <h3>Email Campaigns</h3>
+      <p>Prepare personalized outreach campaigns.</p>
+    </div>
+    <div class="feature">
+      <h3>Campaign Reports</h3>
+      <p>Review your email sending activity.</p>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 Cold Reach. All rights reserved.
+  </footer>
+</body>
+</html>
