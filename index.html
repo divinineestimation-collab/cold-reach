@@ -3,46 +3,48 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cold Reach Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cold Reach</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:#eef2ff;font-family:Arial,sans-serif}
-button,input,textarea,select{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
-#auth{max-width:420px;margin:90px auto;padding:28px;background:#151d32;border:1px solid #29334d;border-radius:14px}
-#auth input{width:100%;padding:13px;margin:8px 0;background:#0b1020;border:1px solid #39435b;color:white;border-radius:7px}
+button:disabled{opacity:.5;cursor:not-allowed}
+#auth{max-width:420px;margin:80px auto;padding:28px;background:#151d32;border:1px solid #29334d;border-radius:14px}
+#auth input{width:100%;padding:13px;margin:9px 0;background:#0b1020;color:white;border:1px solid #39435b;border-radius:7px}
 .btn{background:#6685ff;color:white;border:0;padding:12px 17px;border-radius:7px;font-weight:bold}
 .btn2{background:#29334d;color:white;border:0;padding:11px 15px;border-radius:7px}
-#message{color:#aab3c8;font-size:14px}
+#message,.muted{color:#aab3c8;font-size:14px}
 #app{display:none}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#111a2e;border-right:1px solid #29334d;padding:25px 15px}
-.logo{font-size:24px;font-weight:bold;margin:0 10px 35px}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:225px;background:#111a2e;border-right:1px solid #29334d;padding:22px 14px;overflow-y:auto}
+.logo{font-size:24px;font-weight:bold;margin:5px 10px 30px}
 .logo span{color:#7895ff}
 .nav{display:block;width:100%;text-align:left;padding:13px;margin:5px 0;background:transparent;border:0;color:#aab3c8;border-radius:7px}
 .nav.active,.nav:hover{background:#26345a;color:white}
-.main{margin-left:230px;padding:30px;max-width:1400px}
+.main{margin-left:225px;padding:30px;max-width:1400px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
 h1{font-size:27px;margin:0}
-.muted{color:#9aa8c4}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:15px;margin:25px 0}
+h2{font-size:20px}
 .card,.panel{background:#151d32;border:1px solid #29334d;border-radius:12px;padding:20px}
-.number{font-size:28px;font-weight:bold;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:15px;margin:25px 0}
+.number{font-size:29px;font-weight:bold;margin-top:12px}
 .panel{margin-top:18px}
-input,textarea,select{width:100%;padding:12px;margin:8px 0;background:#0b1020;color:white;border:1px solid #39435b;border-radius:7px}
-textarea{min-height:110px}
 .section{display:none}
 .section.active{display:block}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #29334d;font-size:14px}
-th{color:#9aa8c4}
-.notice{padding:13px;background:#202d4b;border-radius:8px;color:#c7d3f4;margin:15px 0}
+input,textarea{width:100%;padding:12px;margin:8px 0;background:#0b1020;color:white;border:1px solid #39435b;border-radius:7px}
+textarea{min-height:110px}
+.notice{padding:13px;background:#202d4b;border-radius:8px;color:#c7d3f4;margin:15px 0;line-height:1.5}
+.item{padding:13px 0;border-bottom:1px solid #29334d;overflow-wrap:anywhere}
+.item strong{display:block;margin-bottom:6px}
+.smallbtn{background:#29334d;color:white;border:0;padding:7px 10px;border-radius:5px;margin-top:8px}
+.status{font-size:13px;color:#aab3c8;margin-top:8px}
 @media(max-width:750px){
-.sidebar{position:static;width:100%;height:auto;padding:12px}
+.sidebar{position:static;width:100%;padding:12px}
 .logo{margin:5px 8px 12px}
 .nav{display:inline-block;width:auto;padding:9px;font-size:13px}
-.main{margin:0;padding:18px}
+.main{margin:0;padding:17px}
 .cards{grid-template-columns:repeat(2,1fr)}
 }
 </style>
@@ -53,7 +55,7 @@ th{color:#9aa8c4}
 <h1>Cold<span style="color:#7895ff">Reach</span></h1>
 <p class="muted">Your email outreach workspace</p>
 <input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
+<input id="password" type="password" placeholder="Password (minimum 6 characters)">
 <button class="btn" style="width:100%" onclick="signup()">Create Account</button>
 <button class="btn2" style="width:100%;margin-top:10px" onclick="login()">Login</button>
 <p id="message"></p>
@@ -63,8 +65,8 @@ th{color:#9aa8c4}
 <aside class="sidebar">
 <div class="logo">Cold<span>Reach</span></div>
 <button class="nav active" onclick="showPage('overview',this)">▦ Overview</button>
-<button class="nav" onclick="showPage('campaigns',this)">✉ Campaigns</button>
 <button class="nav" onclick="showPage('contacts',this)">♙ Contacts</button>
+<button class="nav" onclick="showPage('campaigns',this)">✉ Campaigns</button>
 <button class="nav" onclick="showPage('templates',this)">▤ Templates</button>
 <button class="nav" onclick="showPage('reports',this)">▥ Reports</button>
 <button class="nav" onclick="showPage('settings',this)">⚙ Settings</button>
@@ -75,86 +77,97 @@ th{color:#9aa8c4}
 <div class="top">
 <div>
 <h1 id="pageTitle">Overview</h1>
-<p class="muted">Welcome to your Cold Reach workspace.</p>
+<p class="muted">Manage your email outreach workspace.</p>
 </div>
 <span class="muted" id="userEmail"></span>
 </div>
 
 <section id="overview" class="section active">
 <div class="cards">
-<div class="card"><div class="muted">Contacts added</div><div class="number" id="contactCount">0</div></div>
-<div class="card"><div class="muted">Campaign drafts</div><div class="number" id="campaignCount">0</div></div>
+<div class="card"><div class="muted">Contacts</div><div class="number" id="contactCount">0</div></div>
+<div class="card"><div class="muted">Campaigns</div><div class="number" id="campaignCount">0</div></div>
 <div class="card"><div class="muted">Templates</div><div class="number" id="templateCount">0</div></div>
 <div class="card"><div class="muted">Emails sent</div><div class="number">0</div></div>
 </div>
 <div class="panel">
-<h2>Get started</h2>
-<p class="muted">Set up your outreach workspace.</p>
-<div class="notice">Step 1: Add your contacts using a CSV file.</div>
-<div class="notice">Step 2: Create an email template.</div>
-<div class="notice">Step 3: Connect Gmail when the secure integration is ready.</div>
-</div>
-</section>
-
-<section id="campaigns" class="section">
-<div class="panel">
-<h2>Create campaign draft</h2>
-<input id="campaignName" placeholder="Campaign name">
-<input id="campaignSubject" placeholder="Email subject">
-<textarea id="campaignBody" placeholder="Write your email message"></textarea>
-<button class="btn" onclick="saveCampaign()">Save campaign draft</button>
-<div id="campaignMessage" class="muted"></div>
-</div>
-<div class="panel">
-<h2>Your campaigns</h2>
-<div id="campaignList" class="muted">No campaigns yet.</div>
+<h2>Welcome to Cold Reach</h2>
+<p class="muted">Your contacts, campaigns and templates are stored in your Supabase account.</p>
+<div class="notice">1. Upload your contacts.</div>
+<div class="notice">2. Create campaign drafts.</div>
+<div class="notice">3. Save reusable email templates.</div>
+<div class="notice">4. Gmail integration and automated sending are the next development stage.</div>
 </div>
 </section>
 
 <section id="contacts" class="section">
 <div class="panel">
-<h2>Upload contacts</h2>
-<p class="muted">Upload a CSV file containing contact information. Use a header such as name,email,company.</p>
+<h2>Upload Contacts CSV</h2>
+<p class="muted">CSV must contain an email column. Optional column: name.</p>
 <input type="file" id="csvFile" accept=".csv,text/csv">
-<button class="btn" onclick="readCSV()">Read CSV file</button>
-<p id="csvMessage" class="muted"></p>
+<button class="btn" onclick="uploadCSV()">Import Contacts</button>
+<p id="csvMessage" class="status"></p>
 </div>
 <div class="panel">
-<h2>Contacts</h2>
-<div id="contactList" class="muted">No contacts imported.</div>
+<h2>Add Contact Manually</h2>
+<input id="contactName" placeholder="Contact name">
+<input id="contactEmail" type="email" placeholder="Contact email">
+<button class="btn" onclick="addContact()">Save Contact</button>
+</div>
+<div class="panel">
+<h2>Your Contacts</h2>
+<div id="contactList" class="muted">Loading...</div>
+</div>
+</section>
+
+<section id="campaigns" class="section">
+<div class="panel">
+<h2>Create Campaign Draft</h2>
+<input id="campaignName" placeholder="Campaign name">
+<input id="campaignSubject" placeholder="Email subject">
+<textarea id="campaignBody" placeholder="Write your email message"></textarea>
+<button class="btn" onclick="saveCampaign()">Save Campaign</button>
+<p id="campaignMessage" class="status"></p>
+</div>
+<div class="panel">
+<h2>Your Campaigns</h2>
+<div id="campaignList" class="muted">Loading...</div>
 </div>
 </section>
 
 <section id="templates" class="section">
 <div class="panel">
-<h2>Create email template</h2>
+<h2>Create Email Template</h2>
 <input id="templateName" placeholder="Template name">
 <input id="templateSubject" placeholder="Email subject">
 <textarea id="templateBody" placeholder="Email message"></textarea>
-<button class="btn" onclick="saveTemplate()">Save template</button>
+<button class="btn" onclick="saveTemplate()">Save Template</button>
+<p id="templateMessage" class="status"></p>
 </div>
 <div class="panel">
-<h2>Saved templates</h2>
-<div id="templateList" class="muted">No templates yet.</div>
+<h2>Your Templates</h2>
+<div id="templateList" class="muted">Loading...</div>
 </div>
 </section>
 
 <section id="reports" class="section">
 <div class="panel">
-<h2>Campaign reports</h2>
-<p class="muted">Sending and delivery reports will appear here after the email sending backend is connected.</p>
-<div class="notice">No email sending activity recorded yet.</div>
+<h2>Reports</h2>
+<p class="muted">Database records currently available:</p>
+<p id="reportContacts">Contacts: 0</p>
+<p id="reportCampaigns">Campaigns: 0</p>
+<p id="reportTemplates">Templates: 0</p>
+<div class="notice">Email sending and delivery reports will become available after Gmail sending is connected.</div>
 </div>
 </section>
 
 <section id="settings" class="section">
 <div class="panel">
-<h2>Account settings</h2>
-<p class="muted" id="settingsEmail"></p>
-<h3>Gmail connection</h3>
-<p class="muted">Secure Gmail OAuth integration is the next development stage.</p>
-<button class="btn2" disabled>Gmail connection coming next</button>
-<div class="notice">Do not enter or share your Gmail password here. Gmail will be connected using Google's secure authorization.</div>
+<h2>Account Settings</h2>
+<p id="settingsEmail" class="muted"></p>
+<h3>Gmail Connection</h3>
+<p class="muted">Secure Google OAuth connection is not configured yet.</p>
+<button class="btn2" disabled>Gmail Integration Coming Next</button>
+<div class="notice">Never enter your Gmail password into Cold Reach. We will use Google's secure authorization process.</div>
 </div>
 </section>
 </main>
@@ -165,44 +178,273 @@ const SUPABASE_URL="https://lphwhqhyfzxijmcafthb.supabase.co";
 const SUPABASE_KEY="sb_publishable_PlVb2f8EygmLHujENXKJIw_gZb0V3AD";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+let currentUser=null;
 let contacts=[];
 let campaigns=[];
 let templates=[];
 
-function msg(t){document.getElementById("message").textContent=t}
+function setMessage(id,text){
+ document.getElementById(id).textContent=text;
+}
 
 async function signup(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||password.length<6){msg("Enter a valid email and password of at least 6 characters.");return}
- msg("Creating account...");
+ if(!email||password.length<6){
+  setMessage("message","Enter a valid email and password of at least 6 characters.");
+  return;
+ }
+ setMessage("message","Creating account...");
  const {data,error}=await db.auth.signUp({email,password});
- if(error){msg(error.message);return}
- msg(data.session?"Account created!":"Check your email to confirm your account.");
+ if(error){setMessage("message",error.message);return;}
+ if(data.session) await refreshSession();
+ else setMessage("message","Account created. Check your email to confirm your account.");
 }
 
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- msg("Signing in...");
+ if(!email||!password){setMessage("message","Enter your email and password.");return;}
+ setMessage("message","Signing in...");
  const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg(error.message);return}
- msg("Login successful!");
+ if(error){setMessage("message",error.message);return;}
+ await refreshSession();
 }
 
-async function logout(){await db.auth.signOut()}
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ contacts=[];campaigns=[];templates=[];
+ updateScreen(null);
+}
 
 function updateScreen(session){
  document.getElementById("auth").style.display=session?"none":"block";
  document.getElementById("app").style.display=session?"block":"none";
  if(session){
+  currentUser=session.user;
   document.getElementById("userEmail").textContent=session.user.email;
   document.getElementById("settingsEmail").textContent="Signed in as: "+session.user.email;
  }
 }
 
-db.auth.onAuthStateChange((event,session)=>updateScreen(session));
-db.auth.getSession().then(({data})=>updateScreen(data.session));
+async function refreshSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error){setMessage("message",error.message);return;}
+ updateScreen(data.session);
+ if(data.session) await loadAll();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ updateScreen(session);
+ if(session) setTimeout(()=>loadAll(),0);
+ else{
+  currentUser=null;
+  contacts=[];campaigns=[];templates=[];
+ }
+});
+
+async function loadAll(){
+ if(!currentUser)return;
+ await Promise.all([loadContacts(),loadCampaigns(),loadTemplates()]);
+ renderCounts();
+}
+
+async function loadContacts(){
+ const {data,error}=await db.from("contacts").select("*").order("created_at",{ascending:false});
+ if(error){setMessage("csvMessage","Contacts: "+error.message);return;}
+ contacts=data||[];
+ renderContacts();
+}
+
+async function loadCampaigns(){
+ const {data,error}=await db.from("campaigns").select("*").order("created_at",{ascending:false});
+ if(error){setMessage("campaignMessage","Campaigns: "+error.message);return;}
+ campaigns=data||[];
+ renderCampaigns();
+}
+
+async function loadTemplates(){
+ const {data,error}=await db.from("templates").select("*").order("created_at",{ascending:false});
+ if(error){setMessage("templateMessage","Templates: "+error.message);return;}
+ templates=data||[];
+ renderTemplates();
+}
+
+async function addContact(){
+ if(!currentUser)return;
+ const name=document.getElementById("contactName").value.trim();
+ const email=document.getElementById("contactEmail").value.trim();
+ if(!email){alert("Enter a contact email.");return;}
+ const {error}=await db.from("contacts").insert({
+  user_id:currentUser.id,name:name,email:email
+ });
+ if(error){alert("Could not save contact: "+error.message);return;}
+ document.getElementById("contactName").value="";
+ document.getElementById("contactEmail").value="";
+ await loadContacts();
+ renderCounts();
+}
+
+async function uploadCSV(){
+ if(!currentUser)return;
+ const file=document.getElementById("csvFile").files[0];
+ if(!file){setMessage("csvMessage","Please select a CSV file.");return;}
+ setMessage("csvMessage","Reading and importing contacts...");
+ const text=await file.text();
+ const rows=parseCSV(text);
+ if(rows.length<2){setMessage("csvMessage","No contact rows found.");return;}
+ const headers=rows[0].map(x=>x.trim().toLowerCase());
+ const emailIndex=headers.indexOf("email");
+ const nameIndex=headers.indexOf("name");
+ if(emailIndex===-1){setMessage("csvMessage","CSV must contain a column named email.");return;}
+ const records=rows.slice(1).map(row=>({
+  user_id:currentUser.id,
+  name:nameIndex>=0?(row[nameIndex]||"").trim():"",
+  email:(row[emailIndex]||"").trim()
+ })).filter(row=>row.email&&row.email.includes("@"));
+ if(!records.length){setMessage("csvMessage","No valid email addresses found.");return;}
+ let inserted=0;
+ for(let i=0;i<records.length;i+=100){
+  const batch=records.slice(i,i+100);
+  const {error}=await db.from("contacts").insert(batch);
+  if(error){
+   setMessage("csvMessage","Import stopped: "+error.message+" ("+inserted+" saved so far)");
+   await loadContacts();renderCounts();return;
+  }
+  inserted+=batch.length;
+ }
+ setMessage("csvMessage",inserted+" contacts saved successfully.");
+ document.getElementById("csvFile").value="";
+ await loadContacts();
+ renderCounts();
+}
+
+function parseCSV(text){
+ const rows=[];
+ let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(c==='"'){
+   if(quoted&&text[i+1]==='"'){field+='"';i++;}
+   else quoted=!quoted;
+  }else if(c===","&&!quoted){
+   row.push(field);field="";
+  }else if((c==="\n"||c==="\r")&&!quoted){
+   if(c==="\r"&&text[i+1]==="\n")i++;
+   row.push(field);field="";
+   if(row.some(x=>x.trim()))rows.push(row);
+   row=[];
+  }else field+=c;
+ }
+ row.push(field);
+ if(row.some(x=>x.trim()))rows.push(row);
+ return rows;
+}
+
+async function saveCampaign(){
+ if(!currentUser)return;
+ const name=document.getElementById("campaignName").value.trim();
+ const subject=document.getElementById("campaignSubject").value.trim();
+ const body=document.getElementById("campaignBody").value.trim();
+ if(!name||!subject||!body){alert("Complete all campaign fields.");return;}
+ setMessage("campaignMessage","Saving...");
+ const {error}=await db.from("campaigns").insert({
+  user_id:currentUser.id,name,subject,body,status:"draft"
+ });
+ if(error){setMessage("campaignMessage","Error: "+error.message);return;}
+ document.getElementById("campaignName").value="";
+ document.getElementById("campaignSubject").value="";
+ document.getElementById("campaignBody").value="";
+ setMessage("campaignMessage","Campaign saved to database.");
+ await loadCampaigns();renderCounts();
+}
+
+async function saveTemplate(){
+ if(!currentUser)return;
+ const name=document.getElementById("templateName").value.trim();
+ const subject=document.getElementById("templateSubject").value.trim();
+ const body=document.getElementById("templateBody").value.trim();
+ if(!name||!subject||!body){alert("Complete all template fields.");return;}
+ setMessage("templateMessage","Saving...");
+ const {error}=await db.from("templates").insert({
+  user_id:currentUser.id,name,subject,body
+ });
+ if(error){setMessage("templateMessage","Error: "+error.message);return;}
+ document.getElementById("templateName").value="";
+ document.getElementById("templateSubject").value="";
+ document.getElementById("templateBody").value="";
+ setMessage("templateMessage","Template saved to database.");
+ await loadTemplates();renderCounts();
+}
+
+async function deleteRecord(table,id){
+ if(!confirm("Are you sure you want to delete this record?"))return;
+ const {error}=await db.from(table).delete().eq("id",id);
+ if(error){alert("Delete failed: "+error.message);return;}
+ if(table==="contacts")await loadContacts();
+ if(table==="campaigns")await loadCampaigns();
+ if(table==="templates")await loadTemplates();
+ renderCounts();
+}
+
+function renderContacts(){
+ const box=document.getElementById("contactList");
+ if(!contacts.length){box.textContent="No contacts yet.";return;}
+ box.innerHTML="";
+ contacts.forEach(c=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const strong=document.createElement("strong");
+  strong.textContent=c.name||"Contact";
+  const span=document.createElement("span");
+  span.textContent=c.email;
+  const btn=document.createElement("button");
+  btn.className="smallbtn";btn.textContent="Delete";
+  btn.onclick=()=>deleteRecord("contacts",c.id);
+  div.append(strong,span,document.createElement("br"),btn);
+  box.appendChild(div);
+ });
+}
+
+function renderCampaigns(){
+ const box=document.getElementById("campaignList");
+ if(!campaigns.length){box.textContent="No campaigns yet.";return;}
+ box.innerHTML="";
+ campaigns.forEach(c=>{
+  const div=document.createElement("div");div.className="item";
+  const strong=document.createElement("strong");strong.textContent=c.name;
+  const subject=document.createElement("p");subject.className="muted";subject.textContent="Subject: "+c.subject;
+  const status=document.createElement("p");status.className="status";status.textContent="Status: "+c.status;
+  const btn=document.createElement("button");btn.className="smallbtn";btn.textContent="Delete";
+  btn.onclick=()=>deleteRecord("campaigns",c.id);
+  div.append(strong,subject,status,btn);box.appendChild(div);
+ });
+}
+
+function renderTemplates(){
+ const box=document.getElementById("templateList");
+ if(!templates.length){box.textContent="No templates yet.";return;}
+ box.innerHTML="";
+ templates.forEach(t=>{
+  const div=document.createElement("div");div.className="item";
+  const strong=document.createElement("strong");strong.textContent=t.name;
+  const subject=document.createElement("p");subject.className="muted";subject.textContent="Subject: "+t.subject;
+  const body=document.createElement("p");body.textContent=t.body;
+  const btn=document.createElement("button");btn.className="smallbtn";btn.textContent="Delete";
+  btn.onclick=()=>deleteRecord("templates",t.id);
+  div.append(strong,subject,body,btn);box.appendChild(div);
+ });
+}
+
+function renderCounts(){
+ document.getElementById("contactCount").textContent=contacts.length;
+ document.getElementById("campaignCount").textContent=campaigns.length;
+ document.getElementById("templateCount").textContent=templates.length;
+ document.getElementById("reportContacts").textContent="Contacts: "+contacts.length;
+ document.getElementById("reportCampaigns").textContent="Campaigns: "+campaigns.length;
+ document.getElementById("reportTemplates").textContent="Templates: "+templates.length;
+}
 
 function showPage(id,button){
  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
@@ -212,60 +454,7 @@ function showPage(id,button){
  document.getElementById("pageTitle").textContent=id.charAt(0).toUpperCase()+id.slice(1);
 }
 
-function saveCampaign(){
- const name=document.getElementById("campaignName").value.trim();
- const subject=document.getElementById("campaignSubject").value.trim();
- const body=document.getElementById("campaignBody").value.trim();
- if(!name||!subject||!body){alert("Please complete all campaign fields.");return}
- campaigns.push({name,subject,body});
- document.getElementById("campaignName").value="";
- document.getElementById("campaignSubject").value="";
- document.getElementById("campaignBody").value="";
- render();
- document.getElementById("campaignMessage").textContent="Campaign draft saved in this browser.";
-}
-
-function saveTemplate(){
- const name=document.getElementById("templateName").value.trim();
- const subject=document.getElementById("templateSubject").value.trim();
- const body=document.getElementById("templateBody").value.trim();
- if(!name||!subject||!body){alert("Please complete all template fields.");return}
- templates.push({name,subject,body});
- document.getElementById("templateName").value="";
- document.getElementById("templateSubject").value="";
- document.getElementById("templateBody").value="";
- render();
-}
-
-function readCSV(){
- const file=document.getElementById("csvFile").files[0];
- if(!file){alert("Please select a CSV file.");return}
- const reader=new FileReader();
- reader.onload=()=>{
-  const lines=reader.result.split(/\r?\n/).filter(x=>x.trim());
-  if(lines.length<2){document.getElementById("csvMessage").textContent="CSV has no contact rows.";return}
-  const headers=lines[0].split(",").map(x=>x.trim().toLowerCase());
-  if(!headers.includes("email")){document.getElementById("csvMessage").textContent="CSV must contain an email column.";return}
-  contacts=lines.slice(1).map(line=>{
-   const values=line.split(",");
-   const item={};
-   headers.forEach((h,i)=>item[h]=(values[i]||"").trim());
-   return item;
-  }).filter(x=>x.email);
-  render();
-  document.getElementById("csvMessage").textContent=contacts.length+" contact rows read. This is a browser preview, not a cloud upload.";
- };
- reader.readAsText(file);
-}
-
-function render(){
- document.getElementById("contactCount").textContent=contacts.length;
- document.getElementById("campaignCount").textContent=campaigns.length;
- document.getElementById("templateCount").textContent=templates.length;
- document.getElementById("campaignList").textContent=campaigns.length?campaigns.map(c=>c.name+" — Draft").join("\n"):"No campaigns yet.";
- document.getElementById("templateList").textContent=templates.length?templates.map(t=>t.name+" — "+t.subject).join("\n"):"No templates yet.";
- document.getElementById("contactList").textContent=contacts.length?contacts.map(c=>(c.name||"Contact")+" — "+c.email).join("\n"):"No contacts imported.";
-}
+refreshSession();
 </script>
 </body>
 </html>
