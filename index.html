@@ -3,118 +3,269 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cold Reach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Reach Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
-header{padding:22px 8%;border-bottom:1px solid #29334d;font-size:25px;font-weight:bold}
-header span{color:#7895ff}
-main{max-width:440px;margin:65px auto;padding:20px}
-.panel{background:#151d32;border:1px solid #29334d;padding:28px;border-radius:14px}
-h1{text-align:center}
-p{text-align:center;color:#aab3c8;line-height:1.5}
-input{width:100%;padding:14px;margin:9px 0;background:#0b1020;border:1px solid #39435b;border-radius:7px;color:white}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:7px;background:#6685ff;color:white;font-weight:bold;cursor:pointer}
-.secondary{background:#29334d}
-#message{font-size:14px;min-height:25px}
-#dashboard{display:none}
+body{margin:0;background:#0b1020;color:#eef2ff;font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+#auth{max-width:420px;margin:90px auto;padding:28px;background:#151d32;border:1px solid #29334d;border-radius:14px}
+#auth input{width:100%;padding:13px;margin:8px 0;background:#0b1020;border:1px solid #39435b;color:white;border-radius:7px}
+.btn{background:#6685ff;color:white;border:0;padding:12px 17px;border-radius:7px;font-weight:bold}
+.btn2{background:#29334d;color:white;border:0;padding:11px 15px;border-radius:7px}
+#message{color:#aab3c8;font-size:14px}
+#app{display:none}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#111a2e;border-right:1px solid #29334d;padding:25px 15px}
+.logo{font-size:24px;font-weight:bold;margin:0 10px 35px}
+.logo span{color:#7895ff}
+.nav{display:block;width:100%;text-align:left;padding:13px;margin:5px 0;background:transparent;border:0;color:#aab3c8;border-radius:7px}
+.nav.active,.nav:hover{background:#26345a;color:white}
+.main{margin-left:230px;padding:30px;max-width:1400px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{font-size:27px;margin:0}
+.muted{color:#9aa8c4}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:15px;margin:25px 0}
+.card,.panel{background:#151d32;border:1px solid #29334d;border-radius:12px;padding:20px}
+.number{font-size:28px;font-weight:bold;margin-top:12px}
+.panel{margin-top:18px}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;background:#0b1020;color:white;border:1px solid #39435b;border-radius:7px}
+textarea{min-height:110px}
+.section{display:none}
+.section.active{display:block}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #29334d;font-size:14px}
+th{color:#9aa8c4}
+.notice{padding:13px;background:#202d4b;border-radius:8px;color:#c7d3f4;margin:15px 0}
+@media(max-width:750px){
+.sidebar{position:static;width:100%;height:auto;padding:12px}
+.logo{margin:5px 8px 12px}
+.nav{display:inline-block;width:auto;padding:9px;font-size:13px}
+.main{margin:0;padding:18px}
+.cards{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
-<header>Cold<span>Reach</span></header>
 
-<main>
-<section class="panel" id="auth">
-<h1>Welcome to Cold Reach</h1>
-<p>Create your account or sign in to continue.</p>
-
+<section id="auth">
+<h1>Cold<span style="color:#7895ff">Reach</span></h1>
+<p class="muted">Your email outreach workspace</p>
 <input id="email" type="email" placeholder="Email address">
 <input id="password" type="password" placeholder="Password">
-
-<button onclick="signup()">Create Account</button>
-<button class="secondary" onclick="login()">Login</button>
+<button class="btn" style="width:100%" onclick="signup()">Create Account</button>
+<button class="btn2" style="width:100%;margin-top:10px" onclick="login()">Login</button>
 <p id="message"></p>
 </section>
 
-<section class="panel" id="dashboard">
-<h1>Your Dashboard</h1>
-<p id="userEmail"></p>
-<p>Your Cold Reach account is active.</p>
-<button onclick="logout()">Logout</button>
+<div id="app">
+<aside class="sidebar">
+<div class="logo">Cold<span>Reach</span></div>
+<button class="nav active" onclick="showPage('overview',this)">▦ Overview</button>
+<button class="nav" onclick="showPage('campaigns',this)">✉ Campaigns</button>
+<button class="nav" onclick="showPage('contacts',this)">♙ Contacts</button>
+<button class="nav" onclick="showPage('templates',this)">▤ Templates</button>
+<button class="nav" onclick="showPage('reports',this)">▥ Reports</button>
+<button class="nav" onclick="showPage('settings',this)">⚙ Settings</button>
+<button class="nav" onclick="logout()">↪ Logout</button>
+</aside>
+
+<main class="main">
+<div class="top">
+<div>
+<h1 id="pageTitle">Overview</h1>
+<p class="muted">Welcome to your Cold Reach workspace.</p>
+</div>
+<span class="muted" id="userEmail"></span>
+</div>
+
+<section id="overview" class="section active">
+<div class="cards">
+<div class="card"><div class="muted">Contacts added</div><div class="number" id="contactCount">0</div></div>
+<div class="card"><div class="muted">Campaign drafts</div><div class="number" id="campaignCount">0</div></div>
+<div class="card"><div class="muted">Templates</div><div class="number" id="templateCount">0</div></div>
+<div class="card"><div class="muted">Emails sent</div><div class="number">0</div></div>
+</div>
+<div class="panel">
+<h2>Get started</h2>
+<p class="muted">Set up your outreach workspace.</p>
+<div class="notice">Step 1: Add your contacts using a CSV file.</div>
+<div class="notice">Step 2: Create an email template.</div>
+<div class="notice">Step 3: Connect Gmail when the secure integration is ready.</div>
+</div>
+</section>
+
+<section id="campaigns" class="section">
+<div class="panel">
+<h2>Create campaign draft</h2>
+<input id="campaignName" placeholder="Campaign name">
+<input id="campaignSubject" placeholder="Email subject">
+<textarea id="campaignBody" placeholder="Write your email message"></textarea>
+<button class="btn" onclick="saveCampaign()">Save campaign draft</button>
+<div id="campaignMessage" class="muted"></div>
+</div>
+<div class="panel">
+<h2>Your campaigns</h2>
+<div id="campaignList" class="muted">No campaigns yet.</div>
+</div>
+</section>
+
+<section id="contacts" class="section">
+<div class="panel">
+<h2>Upload contacts</h2>
+<p class="muted">Upload a CSV file containing contact information. Use a header such as name,email,company.</p>
+<input type="file" id="csvFile" accept=".csv,text/csv">
+<button class="btn" onclick="readCSV()">Read CSV file</button>
+<p id="csvMessage" class="muted"></p>
+</div>
+<div class="panel">
+<h2>Contacts</h2>
+<div id="contactList" class="muted">No contacts imported.</div>
+</div>
+</section>
+
+<section id="templates" class="section">
+<div class="panel">
+<h2>Create email template</h2>
+<input id="templateName" placeholder="Template name">
+<input id="templateSubject" placeholder="Email subject">
+<textarea id="templateBody" placeholder="Email message"></textarea>
+<button class="btn" onclick="saveTemplate()">Save template</button>
+</div>
+<div class="panel">
+<h2>Saved templates</h2>
+<div id="templateList" class="muted">No templates yet.</div>
+</div>
+</section>
+
+<section id="reports" class="section">
+<div class="panel">
+<h2>Campaign reports</h2>
+<p class="muted">Sending and delivery reports will appear here after the email sending backend is connected.</p>
+<div class="notice">No email sending activity recorded yet.</div>
+</div>
+</section>
+
+<section id="settings" class="section">
+<div class="panel">
+<h2>Account settings</h2>
+<p class="muted" id="settingsEmail"></p>
+<h3>Gmail connection</h3>
+<p class="muted">Secure Gmail OAuth integration is the next development stage.</p>
+<button class="btn2" disabled>Gmail connection coming next</button>
+<div class="notice">Do not enter or share your Gmail password here. Gmail will be connected using Google's secure authorization.</div>
+</div>
 </section>
 </main>
+</div>
 
 <script>
-const SUPABASE_URL = "https://lphwhqhyfzxijmcafthb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_PlVb2f8EygmLHujENXKJIw_gZb0V3AD";
+const SUPABASE_URL="https://lphwhqhyfzxijmcafthb.supabase.co";
+const SUPABASE_KEY="sb_publishable_PlVb2f8EygmLHujENXKJIw_gZb0V3AD";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let contacts=[];
+let campaigns=[];
+let templates=[];
 
-function showMessage(text){
-  document.getElementById("message").textContent = text;
-}
+function msg(t){document.getElementById("message").textContent=t}
 
 async function signup(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if(!email || password.length < 6){
-    showMessage("Enter a valid email and password of at least 6 characters.");
-    return;
-  }
-
-  showMessage("Creating your account...");
-
-  const {data,error} = await db.auth.signUp({email,password});
-
-  if(error){
-    showMessage(error.message);
-    return;
-  }
-
-  showMessage(data.session
-    ? "Account created! You can now use Cold Reach."
-    : "Account created! Check your email to confirm your account.");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||password.length<6){msg("Enter a valid email and password of at least 6 characters.");return}
+ msg("Creating account...");
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){msg(error.message);return}
+ msg(data.session?"Account created!":"Check your email to confirm your account.");
 }
 
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  showMessage("Signing in...");
-
-  const {error} = await db.auth.signInWithPassword({email,password});
-
-  if(error){
-    showMessage(error.message);
-    return;
-  }
-
-  showMessage("Login successful!");
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ msg("Signing in...");
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg(error.message);return}
+ msg("Login successful!");
 }
 
-async function logout(){
-  await db.auth.signOut();
-}
+async function logout(){await db.auth.signOut()}
 
 function updateScreen(session){
-  document.getElementById("auth").style.display = session ? "none" : "block";
-  document.getElementById("dashboard").style.display = session ? "block" : "none";
-
-  if(session){
-    document.getElementById("userEmail").textContent = session.user.email;
-  }
+ document.getElementById("auth").style.display=session?"none":"block";
+ document.getElementById("app").style.display=session?"block":"none";
+ if(session){
+  document.getElementById("userEmail").textContent=session.user.email;
+  document.getElementById("settingsEmail").textContent="Signed in as: "+session.user.email;
+ }
 }
 
-db.auth.onAuthStateChange((event,session)=>{
-  updateScreen(session);
-});
+db.auth.onAuthStateChange((event,session)=>updateScreen(session));
+db.auth.getSession().then(({data})=>updateScreen(data.session));
 
-db.auth.getSession().then(({data})=>{
-  updateScreen(data.session);
-});
+function showPage(id,button){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+ document.getElementById("pageTitle").textContent=id.charAt(0).toUpperCase()+id.slice(1);
+}
+
+function saveCampaign(){
+ const name=document.getElementById("campaignName").value.trim();
+ const subject=document.getElementById("campaignSubject").value.trim();
+ const body=document.getElementById("campaignBody").value.trim();
+ if(!name||!subject||!body){alert("Please complete all campaign fields.");return}
+ campaigns.push({name,subject,body});
+ document.getElementById("campaignName").value="";
+ document.getElementById("campaignSubject").value="";
+ document.getElementById("campaignBody").value="";
+ render();
+ document.getElementById("campaignMessage").textContent="Campaign draft saved in this browser.";
+}
+
+function saveTemplate(){
+ const name=document.getElementById("templateName").value.trim();
+ const subject=document.getElementById("templateSubject").value.trim();
+ const body=document.getElementById("templateBody").value.trim();
+ if(!name||!subject||!body){alert("Please complete all template fields.");return}
+ templates.push({name,subject,body});
+ document.getElementById("templateName").value="";
+ document.getElementById("templateSubject").value="";
+ document.getElementById("templateBody").value="";
+ render();
+}
+
+function readCSV(){
+ const file=document.getElementById("csvFile").files[0];
+ if(!file){alert("Please select a CSV file.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const lines=reader.result.split(/\r?\n/).filter(x=>x.trim());
+  if(lines.length<2){document.getElementById("csvMessage").textContent="CSV has no contact rows.";return}
+  const headers=lines[0].split(",").map(x=>x.trim().toLowerCase());
+  if(!headers.includes("email")){document.getElementById("csvMessage").textContent="CSV must contain an email column.";return}
+  contacts=lines.slice(1).map(line=>{
+   const values=line.split(",");
+   const item={};
+   headers.forEach((h,i)=>item[h]=(values[i]||"").trim());
+   return item;
+  }).filter(x=>x.email);
+  render();
+  document.getElementById("csvMessage").textContent=contacts.length+" contact rows read. This is a browser preview, not a cloud upload.";
+ };
+ reader.readAsText(file);
+}
+
+function render(){
+ document.getElementById("contactCount").textContent=contacts.length;
+ document.getElementById("campaignCount").textContent=campaigns.length;
+ document.getElementById("templateCount").textContent=templates.length;
+ document.getElementById("campaignList").textContent=campaigns.length?campaigns.map(c=>c.name+" — Draft").join("\n"):"No campaigns yet.";
+ document.getElementById("templateList").textContent=templates.length?templates.map(t=>t.name+" — "+t.subject).join("\n"):"No templates yet.";
+ document.getElementById("contactList").textContent=contacts.length?contacts.map(c=>(c.name||"Contact")+" — "+c.email).join("\n"):"No contacts imported.";
+}
 </script>
 </body>
 </html>
