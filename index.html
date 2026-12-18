@@ -167,6 +167,11 @@ textarea{min-height:110px}
 <h3>Gmail Connection</h3>
 <p class="muted">Secure Google OAuth connection is not configured yet.</p>
 <button class="btn" onclick="connectGmail()">Connect Gmail</button>
+
+<button class="btn" onclick="sendTestEmail()">
+  Send Test Email
+</button>
+
 <p id="gmailMessage" class="status"></p>
 <div class="notice">Never enter your Gmail password into Cold Reach. We will use Google's secure authorization process.</div>
 </div>
@@ -218,6 +223,36 @@ async function connectGmail(){
   }
 
   window.location.href = data.url;
+}
+ async function sendTestEmail() {
+  const to = prompt("Apna connected Gmail address enter karo:");
+  if (!to) return;
+
+  const subject = "Cold Reach - Test Email";
+  const body = "Congratulations! Your Cold Reach Gmail connection is working.";
+
+  const message = document.getElementById("gmailMessage");
+  message.textContent = "Sending test email...";
+
+  const { data: { session } } = await db.auth.getSession();
+
+  if (!session) {
+    message.textContent = "Please login again.";
+    return;
+  }
+
+  const { data, error } = await db.functions.invoke("send-email", {
+    body: { to, subject, body }
+  });
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  message.textContent = data?.success
+    ? "Test email sent successfully!"
+    : "Error: " + (data?.error || "Sending failed.");
 }
 async function signup(){
  const email=document.getElementById("email").value.trim();
