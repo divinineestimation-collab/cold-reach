@@ -166,7 +166,8 @@ textarea{min-height:110px}
 <p id="settingsEmail" class="muted"></p>
 <h3>Gmail Connection</h3>
 <p class="muted">Secure Google OAuth connection is not configured yet.</p>
-<button class="btn2" disabled>Gmail Integration Coming Next</button>
+<button class="btn" onclick="connectGmail()">Connect Gmail</button>
+<p id="gmailMessage" class="status"></p>
 <div class="notice">Never enter your Gmail password into Cold Reach. We will use Google's secure authorization process.</div>
 </div>
 </section>
@@ -186,7 +187,38 @@ let templates=[];
 function setMessage(id,text){
  document.getElementById(id).textContent=text;
 }
+async function connectGmail(){
+  const message = document.getElementById("gmailMessage");
+  message.textContent = "Connecting to Google...";
 
+  const { data: { session } } = await db.auth.getSession();
+
+  if (!session) {
+    message.textContent = "Please login again.";
+    return;
+  }
+
+  const { data, error } = await db.functions.invoke(
+    "google-oauth-start",
+    {
+      headers: {
+        Authorization: "Bearer " + session.access_token
+      }
+    }
+  );
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if (!data || !data.url) {
+    message.textContent = "Google authorization URL not received.";
+    return;
+  }
+
+  window.location.href = data.url;
+}
 async function signup(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
