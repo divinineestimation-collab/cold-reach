@@ -1,824 +1,274 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cold Reach</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- DIRECT BULK EMAIL -->
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#eef2ff;font-family:Arial,sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-#auth{max-width:420px;margin:80px auto;padding:28px;background:#151d32;border:1px solid #29334d;border-radius:14px}
-#auth input{width:100%;padding:13px;margin:9px 0;background:#0b1020;color:white;border:1px solid #39435b;border-radius:7px}
-.btn{background:#6685ff;color:white;border:0;padding:12px 17px;border-radius:7px;font-weight:bold}
-.btn2{background:#29334d;color:white;border:0;padding:11px 15px;border-radius:7px;color:white}
-#message,.muted{color:#aab3c8;font-size:14px}
-#app{display:none}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:225px;background:#111a2e;border-right:1px solid #29334d;padding:22px 14px;overflow-y:auto}
-.logo{font-size:24px;font-weight:bold;margin:5px 10px 30px}
-.logo span{color:#7895ff}
-.nav{display:block;width:100%;text-align:left;padding:13px;margin:5px 0;background:transparent;border:0;color:#aab3c8;border-radius:7px}
-.nav.active,.nav:hover{background:#26345a;color:white}
-.main{margin-left:225px;padding:30px;max-width:1400px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-h1{font-size:27px;margin:0}
-h2{font-size:20px}
-.card,.panel{background:#151d32;border:1px solid #29334d;border-radius:12px;padding:20px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:15px;margin:25px 0}
-.number{font-size:29px;font-weight:bold;margin-top:12px}
-.panel{margin-top:18px}
-.section{display:none}
-.section.active{display:block}
-input,textarea,select{width:100%;padding:12px;margin:8px 0;background:#0b1020;color:white;border:1px solid #39435b;border-radius:7px}
-select option{background:#0b1020;color:white}
-textarea{min-height:110px;resize:vertical}
-.notice{padding:13px;background:#202d4b;border-radius:8px;color:#c7d3f4;margin:15px 0;line-height:1.5}
-.item{padding:13px 0;border-bottom:1px solid #29334d;overflow-wrap:anywhere}
-.item strong{display:block;margin-bottom:6px}
-.smallbtn{background:#29334d;color:white;border:0;padding:8px 11px;border-radius:5px;margin:8px 6px 0 0}
-.startbtn{background:#286b49}
-.pausebtn{background:#8a5a20}
-.resumebtn{background:#3157a5}
-.status{font-size:13px;color:#aab3c8;margin-top:8px;white-space:pre-wrap}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fieldlabel{display:block;font-size:13px;color:#aab3c8;margin-top:8px}
-.preview{background:#0b1020;border:1px solid #39435b;border-radius:8px;padding:13px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:750px){
- .sidebar{position:static;width:100%;padding:12px}
- .logo{margin:5px 8px 12px}
- .nav{display:inline-block;width:auto;padding:9px;font-size:13px}
- .main{margin:0;padding:17px}
- .cards{grid-template-columns:repeat(2,1fr)}
- .row{grid-template-columns:1fr}
-}
+#directBulkPanel .db-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#directBulkPanel .db-stat{background:#0b1020;border:1px solid #39435b;border-radius:8px;padding:12px}
+#directBulkPanel .db-stat b{display:block;font-size:22px;margin-top:6px}
+#directBulkPanel .db-help{font-size:13px;color:#aab3c8;line-height:1.5}
+#directBulkPanel .db-progress{height:9px;background:#29334d;border-radius:20px;overflow:hidden;margin:12px 0}
+#directBulkPanel .db-progress span{display:block;height:100%;width:0;background:#6685ff}
 </style>
-</head>
-<body>
-
-<section id="auth">
-<h1>Cold<span style="color:#7895ff">Reach</span></h1>
-<p class="muted">Your email outreach workspace</p>
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password (minimum 6 characters)">
-<button class="btn" style="width:100%" onclick="signup()">Create Account</button>
-<button class="btn2" style="width:100%;margin-top:10px" onclick="login()">Login</button>
-<p id="message"></p>
-</section>
-
-<div id="app">
-<aside class="sidebar">
-<div class="logo">Cold<span>Reach</span></div>
-<button class="nav active" onclick="showPage('overview',this)">▦ Overview</button>
-<button class="nav" onclick="showPage('contacts',this)">♙ Contacts</button>
-<button class="nav" onclick="showPage('campaigns',this)">✉ Campaigns</button>
-<button class="nav" onclick="showPage('templates',this)">▤ Templates</button>
-<button class="nav" onclick="showPage('reports',this)">▥ Reports</button>
-<button class="nav" onclick="showPage('settings',this)">⚙ Settings</button>
-<button class="nav" onclick="logout()">↪ Logout</button>
-</aside>
-
-<main class="main">
-<div class="top">
-<div>
-<h1 id="pageTitle">Overview</h1>
-<p class="muted">Manage your email outreach workspace.</p>
-</div>
-<span class="muted" id="userEmail"></span>
-</div>
-
-<section id="overview" class="section active">
-<div class="cards">
-<div class="card"><div class="muted">Contacts</div><div class="number" id="contactCount">0</div></div>
-<div class="card"><div class="muted">Campaigns</div><div class="number" id="campaignCount">0</div></div>
-<div class="card"><div class="muted">Templates</div><div class="number" id="templateCount">0</div></div>
-<div class="card"><div class="muted">Emails sent</div><div class="number" id="sentCount">0</div></div>
-</div>
-<div class="panel">
-<h2>Welcome to Cold Reach</h2>
-<p class="muted">Your contacts, campaigns and templates are stored in your Supabase account.</p>
-<div class="notice">1. Upload contacts with Name, Company Name and Email columns.</div>
-<div class="notice">2. Create reusable templates with {{name}}, {{company}} and {{email}}.</div>
-<div class="notice">3. Insert a saved template into a campaign draft.</div>
-<div class="notice">4. Start a prepared campaign with one click. Sending requires appropriate documented permission or lawful basis.</div>
-</div>
-</section>
-
-<section id="contacts" class="section">
-<div class="panel">
-<h2>Upload Contacts CSV</h2>
-<p class="muted">Required column: email. Optional columns: name, company_name, consent_status, consent_source, consented_at.</p>
-<p class="muted">Permission values accepted: opted_in or documented_basis. Keep evidence of the permission or lawful basis.</p>
-<input type="file" id="csvFile" accept=".csv,text/csv">
-<button class="btn" onclick="uploadCSV()">Import Contacts</button>
-<p id="csvMessage" class="status"></p>
-</div>
-<div class="panel">
-<h2>Add Contact Manually</h2>
-<div class="row">
-<div><label class="fieldlabel" for="contactName">Person Name</label><input id="contactName" placeholder="e.g. John Smith"></div>
-<div><label class="fieldlabel" for="contactCompany">Company Name</label><input id="contactCompany" placeholder="e.g. ABC Painting LLC"></div>
-</div>
-<label class="fieldlabel" for="contactEmail">Email Address</label>
-<input id="contactEmail" type="email" placeholder="contact@example.com">
-<label class="fieldlabel" for="contactConsent">Permission status</label>
-<select id="contactConsent">
-<option value="not_confirmed">Not confirmed (not eligible to send)</option>
-<option value="opted_in">Opted in</option>
-<option value="documented_basis">Documented lawful basis (verify applicable law)</option>
-</select>
-<label class="fieldlabel" for="contactConsentSource">Permission / evidence source</label>
-<input id="contactConsentSource" placeholder="e.g. Signup form, date and source of consent">
-<label class="fieldlabel" for="contactConsentedAt">Consent date (required for opted_in)</label>
-<input id="contactConsentedAt" type="date">
-<button class="btn" onclick="addContact()">Save Contact</button>
-<p class="muted">Only mark a contact as opted in or documented basis when you have actually verified and recorded the relevant permission/evidence.</p>
-</div>
-<div class="panel">
-<h2>Your Contacts</h2>
-<div id="contactList" class="muted">Loading...</div>
-</div>
-</section>
-
-<section id="campaigns" class="section">
-<div class="panel">
-<h2>Create Campaign Draft</h2>
-<input id="campaignName" placeholder="Campaign name">
-<div class="row">
-<div><label class="fieldlabel" for="campaignTemplateSelect">Use saved template (optional)</label><select id="campaignTemplateSelect"><option value="">Choose a template</option></select></div>
-<div style="display:flex;align-items:end"><button class="btn2" style="width:100%;margin-bottom:8px" onclick="applySelectedTemplate()">Use Selected Template</button></div>
-</div>
-<input id="campaignSubject" placeholder="Email subject (supports {{name}}, {{company}}, {{email}})">
-<textarea id="campaignBody" placeholder="Write your email message. Example: Hi {{name}}, I saw {{company}}..."></textarea>
-<button class="btn" onclick="saveCampaign()">Save Campaign Draft</button>
-<p id="campaignMessage" class="status"></p>
-<div class="notice">Start Campaign prepares eligible recipients. Actual automatic sending requires the campaign-start function and scheduled campaign-worker to be deployed and tested.</div>
-</div>
-<div class="panel">
-<h2>Your Campaigns</h2>
-<div id="campaignList" class="muted">Loading...</div>
-</div>
-</section>
-
-<section id="templates" class="section">
-<div class="panel">
-<h2 id="templateFormTitle">Create Email Template</h2>
-<input id="templateName" placeholder="Template name">
-<input id="templateSubject" placeholder="Email subject. Example: Hello {{name}} from {{company}}">
-<textarea id="templateBody" placeholder="Email message. Use {{name}}, {{company}} and {{email}}."></textarea>
-<p class="muted">Available variables: <b>{{name}}</b>, <b>{{company}}</b>, <b>{{email}}</b></p>
-<button class="btn" id="saveTemplateButton" onclick="saveTemplate()">Save Template</button>
-<button class="btn2" id="cancelTemplateEditButton" style="display:none" onclick="cancelTemplateEdit()">Cancel Edit</button>
-<p id="templateMessage" class="status"></p>
-<div class="preview"><b>Preview (sample data)</b><div id="templatePreview" style="margin-top:8px">Subject and message preview will appear here.</div></div>
-</div>
-<div class="panel">
-<h2>Your Templates</h2>
-<div id="templateList" class="muted">Loading...</div>
-</div>
-</section>
-
-<section id="reports" class="section">
-<div class="panel">
-<h2>Reports</h2>
-<p class="muted">Database records currently available:</p>
-<p id="reportContacts">Contacts: 0</p>
-<p id="reportCampaigns">Campaigns: 0</p>
-<p id="reportTemplates">Templates: 0</p>
-<p id="reportSent">Emails sent: 0</p>
-<div class="notice">Email sending and delivery reports depend on completed and tested sending, logs and reply tracking.</div>
-</div>
-</section>
-
-<section id="settings" class="section">
-<div class="panel">
-<h2>Account Settings</h2>
-<p id="settingsEmail" class="muted"></p>
-<h3>Gmail Connection</h3>
-<p class="muted">Connect Gmail through Google's authorization process.</p>
-<button class="btn" onclick="connectGmail()">Connect Gmail</button>
-<button class="btn" onclick="sendTestEmail()">Send Test Email</button>
-<p id="gmailMessage" class="status"></p>
-<div class="notice">Never enter your Gmail password into Cold Reach. Use Google's secure authorization process.</div>
-</div>
-</section>
-</main>
-</div>
 
 <script>
-const SUPABASE_URL="https://lphwhqhyfzxijmcafthb.supabase.co";
-const SUPABASE_KEY="sb_publishable_PlVb2f8EygmLHujENXKJIw_gZb0V3AD";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+(function(){
+ const section=document.getElementById("campaigns");
+ if(!section||document.getElementById("directBulkPanel"))return;
 
-let currentUser=null;
-let contacts=[];
-let campaigns=[];
-let templates=[];
-let editingTemplateId=null;
+ const panel=document.createElement("div");
+ panel.className="panel";
+ panel.id="directBulkPanel";
+ panel.innerHTML=`
+ <h2>Direct Bulk Email</h2>
+ <p class="db-help">Excel, XLSX ya CSV file upload karo. Email column zaroori hai. Name aur company optional hain. Yeh list Contacts mein save nahi hogi.</p>
 
-function setMessage(id,text){
- const el=document.getElementById(id);
- if(el)el.textContent=text;
-}
+ <label class="fieldlabel">Upload email sheet</label>
+ <input id="dbFile" type="file" accept=".csv,.xlsx,.xls">
+ <button class="btn2" id="dbRead" type="button">Read Email Sheet</button>
+ <p id="dbFileStatus" class="status">Abhi koi file select nahi hui.</p>
 
-async function connectGmail(){
- const message=document.getElementById("gmailMessage");
- message.textContent="Connecting to Google...";
- const {data:{session}}=await db.auth.getSession();
- if(!session){message.textContent="Please login again.";return;}
- const {data,error}=await db.functions.invoke("google-oauth-start",{
-  headers:{Authorization:"Bearer "+session.access_token}
- });
- if(error){message.textContent="Error: "+error.message;return;}
- if(!data||!data.url){message.textContent="Google authorization URL not received.";return;}
- window.location.href=data.url;
-}
+ <div class="db-grid">
+  <div class="db-stat"><span class="muted">Valid unique emails</span><b id="dbValid">0</b></div>
+  <div class="db-stat"><span class="muted">Invalid / duplicate rows</span><b id="dbSkipped">0</b></div>
+ </div>
 
-async function sendTestEmail(){
- const to=prompt("Apna connected Gmail address enter karo:");
- if(!to)return;
- const subject="Cold Reach - Test Email";
- const body="Congratulations! Your Cold Reach Gmail connection is working.";
- const message=document.getElementById("gmailMessage");
- message.textContent="Sending test email...";
- const {data:{session}}=await db.auth.getSession();
- if(!session){message.textContent="Please login again.";return;}
- const {data,error}=await db.functions.invoke("send-email",{body:{to,subject,body}});
- if(error){message.textContent="Error: "+error.message;return;}
- message.textContent=data?.success?"Test email sent successfully!":"Error: "+(data?.error||"Sending failed.");
-}
+ <label class="fieldlabel">Campaign name</label>
+ <input id="dbName" placeholder="USA Painting Contractors">
 
-async function signup(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email||password.length<6){setMessage("message","Enter a valid email and password of at least 6 characters.");return;}
- setMessage("message","Creating account...");
- const {data,error}=await db.auth.signUp({email,password});
- if(error){setMessage("message",error.message);return;}
- if(data.session)await refreshSession();
- else setMessage("message","Account created. Check your email to confirm your account.");
-}
+ <label class="fieldlabel">Email subject</label>
+ <input id="dbSubject" placeholder="Email subject">
 
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- if(!email||!password){setMessage("message","Enter your email and password.");return;}
- setMessage("message","Signing in...");
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){setMessage("message",error.message);return;}
- await refreshSession();
-}
+ <label class="fieldlabel">Email message</label>
+ <textarea id="dbBody" placeholder="Write your email. Variables: {{name}}, {{company}}, {{email}}"></textarea>
 
-async function logout(){
- await db.auth.signOut();
- currentUser=null;contacts=[];campaigns=[];templates=[];
- updateScreen(null);
-}
+ <p class="db-help">One click starts the queue. Scheduled worker sends one email per minute. Invalid, duplicate, unsubscribed and suppressed addresses are skipped. Include required sender details and a working opt-out method.</p>
 
-function updateScreen(session){
- document.getElementById("auth").style.display=session?"none":"block";
- document.getElementById("app").style.display=session?"block":"none";
- if(session){
-  currentUser=session.user;
-  document.getElementById("userEmail").textContent=session.user.email;
-  document.getElementById("settingsEmail").textContent="Signed in as: "+session.user.email;
- }
-}
+ <button class="btn startbtn" id="dbStart" type="button" disabled>Start Bulk Campaign</button>
+ <p id="dbStartStatus" class="status"></p>
 
-async function refreshSession(){
- const {data,error}=await db.auth.getSession();
- if(error){setMessage("message",error.message);return;}
- updateScreen(data.session);
- if(data.session)await loadAll();
-}
+ <div id="dbProgressArea" style="display:none;margin-top:15px">
+  <div class="db-grid">
+   <div class="db-stat"><span class="muted">Queued</span><b id="dbQueued">0</b></div>
+   <div class="db-stat"><span class="muted">Sent</span><b id="dbSent">0</b></div>
+   <div class="db-stat"><span class="muted">Failed</span><b id="dbFailed">0</b></div>
+   <div class="db-stat"><span class="muted">Remaining</span><b id="dbRemaining">0</b></div>
+  </div>
+  <div class="db-progress"><span id="dbProgressBar"></span></div>
+  <p id="dbLiveStatus" class="status">Waiting for worker...</p>
+ </div>
+ `;
 
-db.auth.onAuthStateChange((event,session)=>{
- updateScreen(session);
- if(session)setTimeout(()=>loadAll(),0);
- else{currentUser=null;contacts=[];campaigns=[];templates=[];}
-});
+ const draft=section.querySelector(".panel");
+ if(draft)draft.insertAdjacentElement("afterend",panel);
+ else section.prepend(panel);
 
-async function loadAll(){
- if(!currentUser)return;
- await Promise.all([loadContacts(),loadCampaigns(),loadTemplates()]);
- renderCounts();
-}
+ let recipients=[];
+ let campaignId=null;
+ let pollHandle=null;
 
-async function loadContacts(){
- const {data,error}=await db.from("contacts").select("*").order("created_at",{ascending:false});
- if(error){setMessage("csvMessage","Contacts: "+error.message);return;}
- contacts=data||[];
- renderContacts();
-}
+ const el=id=>document.getElementById(id);
+ const set=(id,value)=>el(id).textContent=String(value);
 
-async function loadCampaigns(){
- const {data,error}=await db.from("campaigns").select("*").order("created_at",{ascending:false});
- if(error){setMessage("campaignMessage","Campaigns: "+error.message);return;}
- campaigns=data||[];
- renderCampaigns();
- renderCounts();
-}
-
-async function loadTemplates(){
- const {data,error}=await db.from("templates").select("*").order("created_at",{ascending:false});
- if(error){setMessage("templateMessage","Templates: "+error.message);return;}
- templates=data||[];
- renderTemplates();
- renderTemplateSelect();
-}
-
-async function addContact(){
- if(!currentUser)return;
- const name=document.getElementById("contactName").value.trim();
- const company_name=document.getElementById("contactCompany").value.trim();
- const email=document.getElementById("contactEmail").value.trim();
- const consent_status=document.getElementById("contactConsent").value;
- const consent_source=document.getElementById("contactConsentSource").value.trim();
- const consented_at=document.getElementById("contactConsentedAt").value||null;
-
- if(!email||!email.includes("@")){alert("Enter a valid contact email.");return;}
- if(consent_status==="opted_in"&&(!consent_source||!consented_at)){
-  alert("For opted-in contacts, enter the actual permission source and consent date. Otherwise leave status as Not confirmed.");return;
- }
- if(consent_status==="documented_basis"&&!consent_source){
-  alert("Enter a note describing the documented lawful basis/evidence, if verified. Otherwise leave Not confirmed.");return;
+ function validEmail(email){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email||"").trim());
  }
 
- const {error}=await db.from("contacts").insert({
-  user_id:currentUser.id,name,company_name,email,consent_status,
-  consent_source:consent_source||null,consented_at
- });
+ function normalizeHeader(value){
+  return String(value||"").trim().toLowerCase().replace(/[\s-]+/g,"_");
+ }
 
- if(error){alert("Could not save contact: "+error.message);return;}
+ function processRows(rows){
+  if(!rows||rows.length<2)throw new Error("File mein email rows nahi hain.");
 
- ["contactName","contactCompany","contactEmail","contactConsentSource","contactConsentedAt"].forEach(id=>document.getElementById(id).value="");
- document.getElementById("contactConsent").value="not_confirmed";
- await loadContacts();
- renderCounts();
-}
+  const headers=rows[0].map(normalizeHeader);
+  const emailIndex=headers.indexOf("email");
+  const nameIndex=headers.indexOf("name");
+  let companyIndex=headers.indexOf("company_name");
 
-async function uploadCSV(){
- if(!currentUser)return;
- const file=document.getElementById("csvFile").files[0];
- if(!file){setMessage("csvMessage","Please select a CSV file.");return;}
- setMessage("csvMessage","Reading and importing contacts...");
+  if(companyIndex<0)companyIndex=headers.indexOf("company");
+  if(emailIndex<0)throw new Error("Sheet mein email naam ka column nahi mila.");
 
- const textContent=await file.text();
- const rows=parseCSV(textContent);
- if(rows.length<2){setMessage("csvMessage","No contact rows found.");return;}
+  const seen=new Set();
+  const output=[];
+  let skipped=0;
 
- const headers=rows[0].map(x=>x.trim().toLowerCase());
- const emailIndex=headers.indexOf("email");
- const nameIndex=headers.indexOf("name");
- const companyIndex=headers.indexOf("company_name")>=0?headers.indexOf("company_name"):headers.indexOf("company");
- const consentIndex=headers.indexOf("consent_status");
- const sourceIndex=headers.indexOf("consent_source");
- const dateIndex=headers.indexOf("consented_at");
+  rows.slice(1).forEach(row=>{
+   const email=String(row[emailIndex]||"").trim().toLowerCase();
 
- if(emailIndex===-1){setMessage("csvMessage","CSV must contain a column named email.");return;}
+   if(!validEmail(email)||seen.has(email)){
+    skipped++;
+    return;
+   }
 
- const records=rows.slice(1).map(row=>{
-  const status=consentIndex>=0?(row[consentIndex]||"not_confirmed").trim().toLowerCase():"not_confirmed";
-  return {
-   user_id:currentUser.id,
-   name:nameIndex>=0?(row[nameIndex]||"").trim():"",
-   company_name:companyIndex>=0?(row[companyIndex]||"").trim():"",
-   email:(row[emailIndex]||"").trim(),
-   consent_status:["opted_in","documented_basis","unsubscribed","bounced","not_confirmed"].includes(status)?status:"not_confirmed",
-   consent_source:sourceIndex>=0?(row[sourceIndex]||"").trim()||null:null,
-   consented_at:dateIndex>=0?(row[dateIndex]||"").trim()||null:null
-  };
- }).filter(row=>row.email&&row.email.includes("@"));
+   seen.add(email);
+   output.push({
+    email,
+    name:nameIndex>=0?String(row[nameIndex]||"").trim():"",
+    company:companyIndex>=0?String(row[companyIndex]||"").trim():""
+   });
+  });
 
- if(!records.length){setMessage("csvMessage","No valid email addresses found.");return;}
+  recipients=output;
+  set("dbValid",output.length);
+  set("dbSkipped",skipped);
+  set("dbFileStatus",output.length+" unique valid email addresses read.");
+  el("dbStart").disabled=output.length===0;
+ }
 
- let inserted=0;
- for(let i=0;i<records.length;i+=100){
-  const batch=records.slice(i,i+100);
-  const {error}=await db.from("contacts").insert(batch);
-  if(error){
-   setMessage("csvMessage","Import stopped: "+error.message+" ("+inserted+" saved so far)");
-   await loadContacts();renderCounts();return;
+ async function loadXlsx(){
+  if(window.XLSX)return;
+
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+   script.onload=resolve;
+   script.onerror=()=>reject(new Error("Excel reader load nahi hua."));
+   document.head.appendChild(script);
+  });
+ }
+
+ el("dbRead").addEventListener("click",async()=>{
+  const file=el("dbFile").files[0];
+
+  if(!file){
+   set("dbFileStatus","Pehle file select karo.");
+   return;
   }
-  inserted+=batch.length;
- }
 
- setMessage("csvMessage",inserted+" contacts saved. Contacts without verified permission remain Not confirmed and cannot be prepared for sending.");
- document.getElementById("csvFile").value="";
- await loadContacts();renderCounts();
-}
+  el("dbRead").disabled=true;
+  set("dbFileStatus","File read ho rahi hai...");
 
-function parseCSV(text){
- const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<text.length;i++){
-  const c=text[i];
-  if(c==='"'){
-   if(quoted&&text[i+1]==='"'){field+='"';i++;}
-   else quoted=!quoted;
-  }else if(c===","&&!quoted){row.push(field);field="";}
-  else if((c==="\n"||c==="\r")&&!quoted){
-   if(c==="\r"&&text[i+1]==="\n")i++;
-   row.push(field);field="";
-   if(row.some(x=>x.trim()))rows.push(row);
-   row=[];
-  }else field+=c;
- }
- row.push(field);
- if(row.some(x=>x.trim()))rows.push(row);
- return rows;
-}
+  try{
+   let rows;
 
-async function saveCampaign(){
- if(!currentUser)return;
- const name=document.getElementById("campaignName").value.trim();
- const subject=document.getElementById("campaignSubject").value.trim();
- const body=document.getElementById("campaignBody").value.trim();
+   if(/\.csv$/i.test(file.name)){
+    rows=parseCSV(await file.text());
+   }else{
+    await loadXlsx();
+    const data=await file.arrayBuffer();
+    const workbook=XLSX.read(data,{type:"array"});
+    const sheet=workbook.Sheets[workbook.SheetNames[0]];
+    rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:"",raw:false});
+   }
 
- if(!name||!subject||!body){alert("Complete all campaign fields.");return;}
+   processRows(rows);
 
- setMessage("campaignMessage","Saving...");
- const {error}=await db.from("campaigns").insert({
-  user_id:currentUser.id,name,subject,body,status:"draft",sending_enabled:false
+  }catch(error){
+   recipients=[];
+   el("dbStart").disabled=true;
+   set("dbFileStatus","Error: "+error.message);
+  }finally{
+   el("dbRead").disabled=false;
+  }
  });
 
- if(error){setMessage("campaignMessage","Error: "+error.message);return;}
+ el("dbStart").addEventListener("click",async()=>{
+  if(!currentUser){
+   set("dbStartStatus","Pehle login karo.");
+   return;
+  }
 
- document.getElementById("campaignName").value="";
- document.getElementById("campaignSubject").value="";
- document.getElementById("campaignBody").value="";
- document.getElementById("campaignTemplateSelect").value="";
- setMessage("campaignMessage","Campaign draft saved.");
- await loadCampaigns();
- renderCounts();
-}
+  if(!recipients.length){
+   set("dbStartStatus","Pehle email sheet read karo.");
+   return;
+  }
 
-function renderTemplateSelect(){
- const select=document.getElementById("campaignTemplateSelect");
- const current=select.value;
- select.innerHTML='<option value="">Choose a template</option>';
+  const name=el("dbName").value.trim();
+  const subject=el("dbSubject").value.trim();
+  const body=el("dbBody").value.trim();
 
- templates.forEach(t=>{
-  const option=document.createElement("option");
-  option.value=t.id;
-  option.textContent=t.name;
-  select.appendChild(option);
+  if(!name||!subject||!body){
+   set("dbStartStatus","Campaign name, subject aur message complete karo.");
+   return;
+  }
+
+  if(recipients.length>1000){
+   set("dbStartStatus","Maximum 1,000 emails per campaign hain.");
+   return;
+  }
+
+  if(!confirm(recipients.length+" emails queue mein add karni hain?"))return;
+
+  el("dbStart").disabled=true;
+  set("dbStartStatus","Campaign queue ban rahi hai...");
+
+  try{
+   const {data,error}=await db.functions.invoke("direct-bulk-start",{
+    body:{name,subject,body,recipients}
+   });
+
+   if(error)throw error;
+   if(!data||data.success===false)throw new Error(data?.error||"Campaign start nahi hui.");
+
+   campaignId=data.campaign_id;
+
+   el("dbProgressArea").style.display="block";
+   set("dbStartStatus","Campaign queue create ho gayi.");
+
+   set("dbQueued",data.queued??recipients.length);
+   set("dbSent",0);
+   set("dbFailed",data.skipped||0);
+   set("dbRemaining",data.queued??recipients.length);
+
+   await refreshBulkProgress();
+
+   if(pollHandle)clearInterval(pollHandle);
+   pollHandle=setInterval(refreshBulkProgress,20000);
+
+  }catch(error){
+   set("dbStartStatus","Start error: "+(error.message||String(error)));
+   el("dbStart").disabled=false;
+  }
  });
 
- if(templates.some(t=>String(t.id)===current))select.value=current;
-}
+ async function refreshBulkProgress(){
+  if(!campaignId||!currentUser)return;
 
-function applySelectedTemplate(){
- const id=document.getElementById("campaignTemplateSelect").value;
- const t=templates.find(x=>String(x.id)===String(id));
- if(!t){setMessage("campaignMessage","Select a saved template first.");return;}
- document.getElementById("campaignSubject").value=t.subject;
- document.getElementById("campaignBody").value=t.body;
- setMessage("campaignMessage","Template inserted.");
-}
+  const {data,error}=await db.from("direct_bulk_campaigns")
+   .select("id,status,total_emails,total_sent,total_failed,sending_enabled")
+   .eq("id",campaignId)
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
 
-function startTemplateEdit(id){
- const t=templates.find(x=>String(x.id)===String(id));
- if(!t)return;
+  if(error){
+   set("dbLiveStatus","Progress error: "+error.message);
+   return;
+  }
 
- editingTemplateId=t.id;
- document.getElementById("templateName").value=t.name||"";
- document.getElementById("templateSubject").value=t.subject||"";
- document.getElementById("templateBody").value=t.body||"";
- document.getElementById("templateFormTitle").textContent="Edit Email Template";
- document.getElementById("saveTemplateButton").textContent="Update Template";
- document.getElementById("cancelTemplateEditButton").style.display="inline-block";
- updateTemplatePreview();
- document.getElementById("templateName").scrollIntoView({behavior:"smooth",block:"center"});
-}
+  if(!data)return;
 
-function cancelTemplateEdit(){
- editingTemplateId=null;
- ["templateName","templateSubject","templateBody"].forEach(id=>document.getElementById(id).value="");
- document.getElementById("templateFormTitle").textContent="Create Email Template";
- document.getElementById("saveTemplateButton").textContent="Save Template";
- document.getElementById("cancelTemplateEditButton").style.display="none";
- updateTemplatePreview();
-}
+  const {count:remaining,error:countError}=await db.from("direct_bulk_recipients")
+   .select("id",{count:"exact",head:true})
+   .eq("campaign_id",campaignId)
+   .in("status",["pending","processing"]);
 
-async function saveTemplate(){
- if(!currentUser)return;
- const name=document.getElementById("templateName").value.trim();
- const subject=document.getElementById("templateSubject").value.trim();
- const body=document.getElementById("templateBody").value.trim();
+  if(countError){
+   set("dbLiveStatus","Count error: "+countError.message);
+   return;
+  }
 
- if(!name||!subject||!body){alert("Complete all template fields.");return;}
+  const sent=Number(data.total_sent||0);
+  const failed=Number(data.total_failed||0);
+  const total=Number(data.total_emails||0);
+  const left=Number(remaining||0);
 
- const wasEditing=!!editingTemplateId;
- setMessage("templateMessage",wasEditing?"Updating...":"Saving...");
+  set("dbQueued",total);
+  set("dbSent",sent);
+  set("dbFailed",failed);
+  set("dbRemaining",left);
 
- let result;
- if(editingTemplateId){
-  result=await db.from("templates").update({name,subject,body})
-   .eq("id",editingTemplateId).eq("user_id",currentUser.id);
- }else{
-  result=await db.from("templates").insert({user_id:currentUser.id,name,subject,body});
+  const done=Math.min(total,sent+failed);
+  el("dbProgressBar").style.width=(total?Math.round(done/total*100):0)+"%";
+
+  set("dbLiveStatus","Status: "+data.status);
+
+  if(["completed","failed","cancelled"].includes(data.status)||(left===0&&total>0)){
+   if(pollHandle)clearInterval(pollHandle);
+   pollHandle=null;
+   set("dbLiveStatus","Campaign finished. Status: "+data.status);
+  }
  }
 
- if(result.error){setMessage("templateMessage","Error: "+result.error.message);return;}
-
- cancelTemplateEdit();
- setMessage("templateMessage",wasEditing?"Template updated.":"Template saved.");
- await loadTemplates();renderCounts();
-}
-
-async function renameTemplate(id){
- const t=templates.find(x=>String(x.id)===String(id));
- if(!t)return;
- const newName=prompt("Enter the new template name:",t.name);
- if(newName===null)return;
- if(!newName.trim()){alert("Template name cannot be empty.");return;}
-
- const {error}=await db.from("templates").update({name:newName.trim()})
-  .eq("id",id).eq("user_id",currentUser.id);
-
- if(error){alert("Rename failed: "+error.message);return;}
- setMessage("templateMessage","Template renamed.");
- await loadTemplates();
-}
-
-async function deleteRecord(table,id){
- if(!confirm("Are you sure you want to delete this record?"))return;
-
- const {error}=await db.from(table).delete().eq("id",id);
- if(error){alert("Delete failed: "+error.message);return;}
-
- if(table==="contacts")await loadContacts();
- if(table==="campaigns")await loadCampaigns();
- if(table==="templates")await loadTemplates();
- renderCounts();
-}
-
-/* CAMPAIGN CONTROLS */
-
-async function startCampaign(id){
- if(!currentUser)return;
- const campaign=campaigns.find(c=>c.id===id);
- if(!campaign)return;
-
- if(!confirm("Prepare and start this campaign? Only eligible contacts will be queued."))return;
-
- setMessage("campaignMessage","Preparing campaign...");
-
- const {data,error}=await db.functions.invoke("campaign-start",{
-  body:{campaign_id:id}
+ window.addEventListener("beforeunload",()=>{
+  if(pollHandle)clearInterval(pollHandle);
  });
-
- if(error){
-  setMessage("campaignMessage","Start failed: "+error.message);
-  return;
- }
-
- if(!data?.success){
-  setMessage("campaignMessage","Start failed: "+(data?.error||"Unknown error"));
-  return;
- }
-
- setMessage("campaignMessage",data.message||"Campaign prepared.");
- await loadCampaigns();
-}
-
-async function pauseCampaign(id){
- if(!currentUser)return;
-
- if(!confirm("Pause this campaign?"))return;
-
- const {error}=await db.from("campaigns")
-  .update({
-   status:"paused",
-   sending_enabled:false,
-   paused_at:new Date().toISOString()
-  })
-  .eq("id",id)
-  .eq("user_id",currentUser.id)
-  .eq("status","running");
-
- if(error){alert("Pause failed: "+error.message);return;}
-
- setMessage("campaignMessage","Campaign paused.");
- await loadCampaigns();
-}
-
-async function resumeCampaign(id){
- if(!currentUser)return;
-
- const {error}=await db.from("campaigns")
-  .update({
-   status:"running",
-   sending_enabled:true,
-   paused_at:null
-  })
-  .eq("id",id)
-  .eq("user_id",currentUser.id)
-  .eq("status","paused");
-
- if(error){alert("Resume failed: "+error.message);return;}
-
- setMessage("campaignMessage","Campaign resumed.");
- await loadCampaigns();
-}
-
-function renderContacts(){
- const box=document.getElementById("contactList");
- if(!contacts.length){box.textContent="No contacts yet.";return;}
- box.innerHTML="";
-
- contacts.forEach(c=>{
-  const div=document.createElement("div");
-  div.className="item";
-
-  const strong=document.createElement("strong");
-  strong.textContent=c.name||"Contact";
-
-  const details=document.createElement("p");
-  details.className="muted";
-  details.textContent=[c.company_name||"No company",c.email,"Permission: "+(c.consent_status||"not_confirmed")].join(" • ");
-
-  const source=document.createElement("p");
-  source.className="muted";
-  source.textContent=c.consent_source?"Evidence: "+c.consent_source:"";
-
-  const btn=document.createElement("button");
-  btn.className="smallbtn";
-  btn.textContent="Delete";
-  btn.onclick=()=>deleteRecord("contacts",c.id);
-
-  div.append(strong,details,source,btn);
-  box.appendChild(div);
- });
-}
-
-function renderCampaigns(){
- const box=document.getElementById("campaignList");
-
- if(!campaigns.length){
-  box.textContent="No campaigns yet.";
-  return;
- }
-
- box.innerHTML="";
-
- campaigns.forEach(c=>{
-  const div=document.createElement("div");
-  div.className="item";
-
-  const strong=document.createElement("strong");
-  strong.textContent=c.name;
-
-  const subject=document.createElement("p");
-  subject.className="muted";
-  subject.textContent="Subject: "+c.subject;
-
-  const status=document.createElement("p");
-  status.className="status";
-  status.textContent="Status: "+c.status+
-   " | Sent: "+(c.total_sent||0)+
-   " | Failed: "+(c.total_failed||0);
-
-  const start=document.createElement("button");
-  start.className="smallbtn startbtn";
-  start.textContent="Start Campaign";
-  start.disabled=["running","completed"].includes(c.status);
-  start.onclick=()=>startCampaign(c.id);
-
-  const pause=document.createElement("button");
-  pause.className="smallbtn pausebtn";
-  pause.textContent="Pause Campaign";
-  pause.disabled=c.status!=="running";
-  pause.onclick=()=>pauseCampaign(c.id);
-
-  const resume=document.createElement("button");
-  resume.className="smallbtn resumebtn";
-  resume.textContent="Resume Campaign";
-  resume.disabled=c.status!=="paused";
-  resume.onclick=()=>resumeCampaign(c.id);
-
-  const del=document.createElement("button");
-  del.className="smallbtn";
-  del.textContent="Delete";
-  del.disabled=["running","paused"].includes(c.status);
-  del.onclick=()=>deleteRecord("campaigns",c.id);
-
-  div.append(strong,subject,status,start,pause,resume,del);
-  box.appendChild(div);
- });
-}
-
-function renderTemplates(){
- const box=document.getElementById("templateList");
- if(!templates.length){
-  box.textContent="No templates yet.";
-  renderTemplateSelect();
-  return;
- }
-
- box.innerHTML="";
- templates.forEach(t=>{
-  const div=document.createElement("div");
-  div.className="item";
-
-  const strong=document.createElement("strong");
-  strong.textContent=t.name;
-
-  const subject=document.createElement("p");
-  subject.className="muted";
-  subject.textContent="Subject: "+t.subject;
-
-  const body=document.createElement("p");
-  body.textContent=t.body;
-
-  const edit=document.createElement("button");
-  edit.className="smallbtn";
-  edit.textContent="Edit";
-  edit.onclick=()=>startTemplateEdit(t.id);
-
-  const rename=document.createElement("button");
-  rename.className="smallbtn";
-  rename.textContent="Rename";
-  rename.onclick=()=>renameTemplate(t.id);
-
-  const use=document.createElement("button");
-  use.className="smallbtn";
-  use.textContent="Use in Campaign";
-  use.onclick=()=>{
-   showPage("campaigns",document.querySelectorAll(".nav")[2]);
-   document.getElementById("campaignTemplateSelect").value=String(t.id);
-   applySelectedTemplate();
-  };
-
-  const del=document.createElement("button");
-  del.className="smallbtn";
-  del.textContent="Delete";
-  del.onclick=()=>deleteRecord("templates",t.id);
-
-  div.append(strong,subject,body,edit,rename,use,del);
-  box.appendChild(div);
- });
-
- renderTemplateSelect();
-}
-
-function replaceVariables(text,contact){
- return String(text||"")
-  .replaceAll("{{name}}",contact.name||"there")
-  .replaceAll("{{company}}",contact.company_name||"your company")
-  .replaceAll("{{email}}",contact.email||"");
-}
-
-function updateTemplatePreview(){
- const subject=document.getElementById("templateSubject").value;
- const body=document.getElementById("templateBody").value;
- const sample={name:"John Smith",company_name:"ABC Painting LLC",email:"john@example.com"};
-
- document.getElementById("templatePreview").textContent=
-  "Subject: "+replaceVariables(subject,sample)+"\n\n"+
-  replaceVariables(body,sample);
-}
-
-["templateSubject","templateBody"].forEach(id=>
- document.getElementById(id).addEventListener("input",updateTemplatePreview)
-);
-
-async function renderCounts(){
- document.getElementById("contactCount").textContent=contacts.length;
- document.getElementById("campaignCount").textContent=campaigns.length;
- document.getElementById("templateCount").textContent=templates.length;
-
- document.getElementById("reportContacts").textContent="Contacts: "+contacts.length;
- document.getElementById("reportCampaigns").textContent="Campaigns: "+campaigns.length;
- document.getElementById("reportTemplates").textContent="Templates: "+templates.length;
-
- if(!currentUser)return;
-
- const {count,error}=await db.from("email_logs")
-  .select("id",{count:"exact",head:true})
-  .eq("user_id",currentUser.id)
-  .eq("status","sent");
-
- const total=error?0:(count||0);
- document.getElementById("sentCount").textContent=total;
- document.getElementById("reportSent").textContent="Emails sent: "+total;
-}
-
-function showPage(id,button){
- document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
-
- document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
- if(button)button.classList.add("active");
-
- document.getElementById("pageTitle").textContent=
-  id.charAt(0).toUpperCase()+id.slice(1);
-}
-
-refreshSession();
+})();
 </script>
-</body>
-</html>
